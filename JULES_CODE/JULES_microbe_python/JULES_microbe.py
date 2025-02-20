@@ -1,13 +1,18 @@
+# %%
 import numpy as np
-from scipy.integrate import odeint
 import matplotlib.pyplot as plt
 
-### ------------- Abbreviation ------------- ###
+### ------------------------------------------- Abbreviation ----------------------------------------------- ###
 # n: number of grids                                                                
 # lys: number of soil layers                                                         
 # dzsoil: soil layer thickness                                                          (m)                   
 # z: center depths of different soil layers                                             (m)                     
-# S: concentration of dissolved organic substrate at time t                         (mg C/m^3)                 
+# S: concentration of dissolved organic substrate at time t                         (mg C/m^3)  
+# SL_tops: soil layers top bounds
+# SL_bots: soil layers bottom bounds  
+# C_z: center depths of soil carbon                                                     (m)
+# C_obs: Soil carbon observations in different layers                               ()
+# CL_tops: soil C observation layers top bounds
 # B: concentration of methanogen at time t                                          (mg C/m^3)
 # C: soil organic carbon (undissolved substrate),                                   (mg C/m^3)                              
 # dSdt:                                                                            (mg C/m^3/h)
@@ -19,6 +24,58 @@ import matplotlib.pyplot as plt
 # growth, mainten, death: growth, maintenance and death of methanogen              (mg C/m^3/h)
 # ch4_ijt: CH4 emission with time, at each soil point, each soil layer             (mg C/m^3/h)
 # CH4_Emission: CH4 emission with at, at each soil points (sum overe layers)       (mg C/m^2/h)
+
+# %%
+### --------------------------- Read Soil T, CH4 emission, Soil C observations ----------------------------- ###
+# Soil T (from 13/07/2012 - 26/11/2018) and CH4 emission 
+z = np.array([0.015, 0.045, 0.08, 0.16, 0.32])
+dzsoil = np.array([0.03, 0.03, 0.04, 0.12, 0.2])
+
+SL_tops = np.cumsum(dzsoil)
+SL_bots = np.concatenate(([0], SL_tops[:-1]))
+
+Twitchell_CH4_soilT = pd.read_csv('/Users/janiceliu/Documents/TropMethane/JULES_CODE/JULES_microbe_python/Data/AMF_US-Tw1.csv', \
+    header = 2, index_col = None, usecols = ['TIMESTAMP_START', 'TIMESTAMP_END', 'TS_PI_1', 'TS_PI_2', 'TS_PI_3', 'TS_PI_4', 'TS_PI_5', 'FCH4_PI_F'], \
+        dtype = {'TIMESTAMP_START': int, 'TIMESTAMP_END': int})
+
+Twitchell_CH4_soilT['TIMESTAMP_START'] = Twitchell_CH4_soilT['TIMESTAMP_START'].astype(str)
+Twitchell_CH4_soilT['TIMESTAMP_END'] = Twitchell_CH4_soilT['TIMESTAMP_END'].astype(str)
+
+Twitchell_CH4_soilT['TIMESTAMP_START'] = pd.to_datetime(Twitchell_CH4_soilT['TIMESTAMP_START'], format = '%Y%m%d%H%M')
+Twitchell_CH4_soilT['TIMESTAMP_END'] = pd.to_datetime(Twitchell_CH4_soilT['TIMESTAMP_END'], format = '%Y%m%d%H%M')
+
+Twitchell_CH4_soilT = Twitchell_CH4_soilT[26832:]
+
+Twitchell_CH4_soilT.head()
+# %%
+# Soil C observations
+C_z = np.array([0.075, 0.2, 0.4])
+C_obs = np.array([30.5, 66.4, 81.2])
+
+CL_tops = np.array([C_z[i] + 0.5 * (C_z[i+1] - C_z[i]) for i in range(len(C_z) - 1)])
+
+CL_tops = np.concatenate((CL_tops, np.array([C_z[-1] + (C_z[-1] - CL_tops[-1])])))
+CL_bots = np.concatenate(([0], CL_tops[:-1]))
+
+C_in_L = C_obs * (CL_tops - CL_bots)
+#%%
+# Interpolate Soil C onto same level as Soil T
+def interp_C(SL_bot, SL_top):
+
+    for i in len(C_in_L):
+        if CL_bots[i] <= SL_top and CL_tops >= SL_bot:
+            C_in_SL = C_in_L[i]
+            if CL_bots[i] < SL_bot:
+                C_in_SL = C_in_SL - (SL_bot - CL_bots[i])/(CL_tops[i] - CL_bots[i]) * C_in_L[i]
+                elif CL_tops[i] > SL_top:
+                    C_in_SL = C_in_SL - (CL_tops[i] - SL_top)/(CL_tops[i] - CL_bots[i]) * C_in_L[i]
+
+    return C_in_SL
+
+
+
+
+
 
 ### ----------------------------------------------------------- ###
 ###                     JULES_Microbe code                      ###
