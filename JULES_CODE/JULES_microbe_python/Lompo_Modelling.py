@@ -25,7 +25,7 @@ Lompo_soilT_CH4 = Lompo_soilT_CH4.set_index('TIMESTAMP_END')
 
 Lompo_soilT_CH4 = Lompo_soilT_CH4.asfreq('30T')
 
-# Lompo_soilT_CH4['CH4_flux'] = Lompo_soilT_CH4['CH4_flux'].mask(Lompo_soilT_CH4['CH4_flux'] < 0)
+Lompo_soilT_CH4['CH4_flux'] = Lompo_soilT_CH4['CH4_flux'].mask(Lompo_soilT_CH4['CH4_flux'] < 0)      # Replace negative CH4 flux with NaN
 
 # Lompo_soilT_CH4_3h_avg = Lompo_soilT_CH4.rolling(window = 6, min_periods = 2, center = True).mean() # Smooth noisy observations for both Soil T and CH4 emission (rolling window (3h) average)
 
@@ -98,16 +98,16 @@ plt.show()
 T0 = 273.15                                                                                                 # (K)
 
 # Model parameters to fit later
-k1 = 0.5             # Hydrolysis kinetics in soil when temperature at 273.15 K                  (kg^(1/3) * h^-1 * m^-1)
+k1 = 1.67e-4             # Hydrolysis kinetics in soil when temperature at 273.15 K                  (mg^(1/3) * h^-1 * m^-1)
 Q1 = 3              #                                                                                   (Unitless)
 k2 = 0.005             # Maximum respiration rate                                                             (h^-1)
-Q2 = 2               # 
-f = 0.1               # Carbon use effciency                                                               (fraction)
-kd = 0.0001          # Mortality rate                                                                       (h^-1)
-alpha = 0.01          # Maintainence respiration as a fraction of maximum respiration                      (fraction)
-rho = 5        # Substrate limitation scalar         
-mu = 0.0006         # threshold growth rate for dormancy                                                    (h^-1)
-tau = 6.5              # Decay of emissions with depth                                                         (m^-1)
+Q2 = 3.54               # 
+f = 0.15               # Carbon use effciency                                                               (fraction)
+kd = 7.38e-5          # Mortality rate                                                                       (h^-1)
+alpha = 0.033          # Maintainence respiration as a fraction of maximum respiration                      (fraction)
+rho = 4.9        # Substrate limitation scalar         
+mu = 0.0002         # threshold growth rate for dormancy                                                    (h^-1)
+tau = 5.759              # Decay of emissions with depth                                                         (m^-1)
 
 ### ----------------------------------------------------------- Model Spin-up (Climatological Year) ---------------------------------------------------------------------------- ###
 # Timesteps
@@ -142,7 +142,8 @@ B_spin_end = np.stack(B_spin_end, axis = 0)                                     
 m_act_spin_end = np.stack(m_act_spin_end, axis = 0)                                                   # shape(nspin, 5)
 a_mean_spin_end = np.stack(a_mean_spin_end, axis = 0) 
 
-# Plot over 100 spins
+### ----------------------------------------------------------------------------- Plot ---------------------------------------------------------------------------------------- ###
+# Plot over 100 spins (Check if State Variable Stabilised after spin-up)
 plt.figure(2)
 plt.plot(np.arange(nspin + 1), S_spin_end[:, 0], 'o-', markersize = 2, label = 'Layer 1')
 plt.plot(np.arange(nspin + 1), S_spin_end[:, 1], 'o-', markersize = 2, label = 'Layer 2')
@@ -179,6 +180,7 @@ plt.ylabel('a_mean')
 plt.title('a_mean at the end of a climatological year (over 100 spins)')
 plt.show()
 
+# Checking the fit to observations
 plt.figure(6)
 plt.scatter(np.arange(timesteps_spin), Climato_CH4, s = 0.5, c = 'b', label = 'Observed CH4 Flux')
 plt.scatter(np.arange(timesteps_spin), sp_CH4, s = 0.5, c = 'g', label = 'Simulated CH4 Flux')
@@ -197,7 +199,6 @@ plt.ylabel('S (mg C/m^3)')
 plt.title('S change within a climatological year')
 plt.show()  
 
-# # ------------------------- B change within a climatological year (after stabilised) -------------------------- ###
 plt.figure(8)
 plt.plot(np.arange(timesteps_spin), sp_B[:-1, 0], 'o-', markersize = 2, label = 'Layer 1')
 plt.legend()
@@ -206,7 +207,6 @@ plt.ylabel('B (mg C/m^3)')
 plt.title('B change within a climatological year')
 plt.show()
 
-# # ------------------------- m_act change within a climatological year (after stabilised) -------------------------- ###
 plt.figure(9)
 plt.plot(np.arange(timesteps_spin), sp_m_act[:-1, 0], 'o-', markersize = 2, label = 'Layer 1')
 plt.legend()
@@ -215,7 +215,6 @@ plt.ylabel('m_act (fraction)')
 plt.title('m_act change within a climatological year')
 plt.show()
 
-# # ------------------------- a_mean change within a climatological year (after stabilised) -------------------------- ###
 plt.figure(10)
 plt.plot(np.arange(timesteps_spin), sp_a_mean[:-1, 0], 'o-', markersize = 2, label = 'Layer 1')
 plt.legend()
@@ -257,15 +256,7 @@ plt.ylabel('Phi')
 plt.title('Phi change within a climatological year')
 plt.show()
 
-
-
-
-
-plt.figure(0)
-plt.plot(Lompo_soilT_CH4_1D_avg.index[:30], Lompo_soilT_CH4_1D_avg['soilT_7cm'][:30], 'o-', markersize = 2, label = 'Layer 1')
-plt.legend()
-plt.show()
-
+### ------------------------------------------------------------------- Modelling over all the years  -------------------------------------------------------------------------- ###
 timesteps_real = soilT.shape[0]
 
 CH4_sim = JULES_Microbe_mg(timesteps_real, dt, \
