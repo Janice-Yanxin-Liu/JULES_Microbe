@@ -20,10 +20,10 @@ from JULES_Microbe_func_single_mg import JULES_Microbe_mg
 # 
 # C: soil organic carbon (undissolved substrate)                                                                              
 #
-# S: concentration of dissolved organic substrate at time t                                         (kg C/m^3)  
-# B: concentration of methanogen at time t                                                          (kg C/m^3)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              (mg C/m^3)                              
-# dSdt:                                                                                            (kg C/m^3/h)
-# dBdt:                                                                                            (kg C/m^3/h)
+# S: concentration of dissolved organic substrate at time t                                         (mg C/m^3)  
+# B: concentration of methanogen at time t                                                          (mg C/m^3)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              (mg C/m^3)                              
+# dSdt:                                                                                            (mg C/m^3/h)
+# dBdt:                                                                                            (mg C/m^3/h)
 #
 # m_act: Microabial activity at time t                                                              (fraction)
 # a_mean: Acclimation of k2 and kd to multiannual temperature                                       (Unitless)
@@ -125,7 +125,7 @@ Climato_soilT = Climato_Mean_Twitchell_CH4_soilT[:, :5]                         
  
 Climato_CH4 = Climato_Mean_Twitchell_CH4_soilT[:, -1] * 4.32 * 1e-2                                # mg C/m^2/h
 
-### ------------------------------- Constants & Model Parameters (to be calibrated) ----------------------------------- ###
+### ------------------------------------------------------ Constants & Model Parameters (to be calibrated) ----------------------------------------------------- ###
 # Constant
 T0 = 273.15                                                                                                 # (K)
 
@@ -155,7 +155,7 @@ tau = 5.76              # Decay of emissions with depth
 # Timesteps
 timesteps_spin = 1 * 365
 dt = 24
-nspin = 100
+nspin = 200
 
 # ------------ 'a_mean0' for each soil layer 
 # # Calculate mean soil T in each layer over years (multiples of 365 days)
@@ -169,8 +169,8 @@ B0 = np.ones(5) * 6000
 # B0 = np.array([9.0, 8.0, 6.0, 6.0, 6.0])
 m_act0 = np.ones(5) * 0.5
 
-## ----------------------------------- Only record the end, plot all the loops ------------------------------------- ##
-# ------------ Call 'JULES_Microbe' 
+## ----------------------------------------------------------------------- Model Spin-up ---------------------------------------------------------------------------- ##
+# ------------ Call 'JULES_Microbe_mg' 
 S_spin_end = [S0]
 B_spin_end = [B0]
 m_act_spin_end = [m_act0]
@@ -199,6 +199,8 @@ B_spin_end = np.stack(B_spin_end, axis = 0)                                     
 m_act_spin_end = np.stack(m_act_spin_end, axis = 0)                                                   # shape(nspin, 5)
 a_mean_spin_end = np.stack(a_mean_spin_end, axis = 0) 
 
+## ---------------------------------------------------------------------------- Plot ------------------------------------------------------------------------------ ##
+# Check if the state variables stabilise after spin-up
 plt.figure(0)
 plt.plot(np.arange(nspin + 1), S_spin_end[:, 0], 'o-', markersize = 2, label = 'Layer 1')
 plt.plot(np.arange(nspin + 1), S_spin_end[:, 1], 'o-', markersize = 2, label = 'Layer 2')
@@ -208,7 +210,7 @@ plt.plot(np.arange(nspin + 1), S_spin_end[:, 4], 'o-', markersize = 2, label = '
 plt.legend()
 plt.xlabel('number of spins')
 plt.ylabel('S (kg C/m^3)')
-plt.title('S at the end of a climatological year (over 500 spins)')
+plt.title('S at the end of a climatological year (over 200 spins)')
 plt.show()
 
 plt.figure(1)
@@ -220,7 +222,7 @@ plt.plot(np.arange(nspin + 1), B_spin_end[:, 4], 'o-', markersize = 2, label = '
 plt.legend()
 plt.xlabel('number of spins')
 plt.ylabel('B (kg C/m^3)')
-plt.title('B at the end of a climatological year (over 500 spins)')
+plt.title('B at the end of a climatological year (over 200 spins)')
 plt.show()
 
 plt.figure(2)
@@ -232,7 +234,7 @@ plt.plot(np.arange(nspin + 1), m_act_spin_end[:, 4], 'o-', markersize = 2, label
 plt.legend()
 plt.xlabel('number of spins')
 plt.ylabel('m_act')
-plt.title('m_act at the end of a climatological year (over 500 spins)')
+plt.title('m_act at the end of a climatological year (over 200 spins)')
 plt.show()
 
 plt.figure(3)
@@ -244,7 +246,7 @@ plt.plot(np.arange(nspin + 1), a_mean_spin_end[:, 4], 'o-', markersize = 2, labe
 plt.legend()
 plt.xlabel('number of spins')
 plt.ylabel('a_mean')
-plt.title('a_mean at the end of a climatological year (over 500 spins)')
+plt.title('a_mean at the end of a climatological year (over 200 spins)')
 plt.show()
 
 plt.figure(4)
@@ -255,34 +257,8 @@ plt.xlabel('timesteps')
 plt.ylabel('CH4 Flux (mg C/m^2/h)')
 plt.title('Observed vs Simulated CH4 Flux (mg C/m^2/h)')
 plt.show()
-
-## ------------------------- Record the whole output, only compare the most recent two loops -------------------------- ##
-# for s in range(nspin):
-        
-#     sp_CH4, sp_S, sp_B, sp_m_act, sp_a_mean = JULES_Microbe(timesteps_spin, dt, \
-#                                                             z, dzsoil, C_in_SLs, Climato_soilT, T0, \
-#                                                             S0, B0, m_act0, a_mean0, \
-#                                                             k1, Q1, k2, Q2, f, kd, alpha, rho, mu, tau)    
-#     if s > 0:
-#         S_stable = np.allclose(sp_S, sp_S_temp,  rtol=1e-05, atol=1e-08)
-#         B_stable = np.allclose(sp_B, sp_B_temp,  rtol=1e-05, atol=1e-08)
-#         m_act_stable = np.allclose(sp_m_act, sp_m_act_temp,  rtol=1e-05, atol=1e-08)
-#         a_mean_stable = np.allclose(sp_a_mean, sp_a_mean_temp,  rtol=1e-05, atol=1e-08)
-
-#         if S_stable & B_stable & m_act_stable & a_mean_stable == True:
-#             break
-
-#     sp_S_temp = sp_S
-#     sp_B_temp = sp_B
-#     sp_m_act_temp = sp_m_act
-#     sp_a_mean_temp = sp_a_mean
-
-#     S0 = sp_S_temp[-1]
-#     B0 = sp_B_temp[-1]
-#     m_act0 = sp_m_act_temp[-1]
-#     a_mean0 = sp_a_mean_temp[-1]
                                                 
-# # ------------------------- S change within a climatological year (after stabilised) -------------------------- ###
+# Change of state variables with in a year
 plt.figure(0)
 plt.plot(np.arange(timesteps_spin), sp_S[:-1, 0], 'o-', markersize = 2, label = 'Layer 1')
 # plt.plot(np.arange(timesteps_spin), sp_S[:-1, 1], 'o-', markersize = 2, label = 'Layer 2')
@@ -295,7 +271,6 @@ plt.ylabel('S (kg C/m^3)')
 plt.title('S change within a climatological year')
 plt.show()  
 
-# # ------------------------- B change within a climatological year (after stabilised) -------------------------- ###
 plt.figure(1)
 plt.plot(np.arange(timesteps_spin), sp_B[:-1, 0], 'o-', markersize = 2, label = 'Layer 1')
 # plt.plot(np.arange(timesteps_spin), sp_B[:-1, 1], 'o-', markersize = 2, label = 'Layer 2')
@@ -308,7 +283,6 @@ plt.ylabel('B (kg C/m^3)')
 plt.title('B change within a climatological year')
 plt.show()
 
-# # ------------------------- m_act change within a climatological year (after stabilised) -------------------------- ###
 plt.figure(2)
 plt.plot(np.arange(timesteps_spin), sp_m_act[:-1, 0], 'o-', markersize = 2, label = 'Layer 1')
 # plt.plot(np.arange(timesteps_spin), sp_m_act[:-1, 1], 'o-', markersize = 2, label = 'Layer 2')
@@ -321,7 +295,6 @@ plt.ylabel('m_act (fraction)')
 plt.title('m_act change within a climatological year')
 plt.show()
 
-# # ------------------------- a_mean change within a climatological year (after stabilised) -------------------------- ###
 plt.figure(3)
 plt.plot(np.arange(timesteps_spin), sp_a_mean[:-1, 0], 'o-', markersize = 2, label = 'Layer 1')
 # plt.plot(np.arange(timesteps_spin), sp_a_mean[:-1, 1], 'o-', markersize = 2, label = 'Layer 2')
@@ -376,6 +349,7 @@ plt.xlabel('timesteps')
 plt.title('Growth vs Maintenance')
 plt.show()
 
+## ------------------------------------------------------------------- Modelling over all the years -------------------------------------------------------------------------- ##
 timesteps_real = soilT.shape[0]
 
 CH4_sim = JULES_Microbe_mg(timesteps_real, dt, \
