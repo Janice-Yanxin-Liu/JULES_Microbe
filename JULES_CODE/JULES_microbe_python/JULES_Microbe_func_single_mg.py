@@ -18,9 +18,9 @@ def JULES_Microbe(timesteps, dt, \
 
     ### --------------------------- Calculate Production of Soluble Substrate ------------------------------- ###
     # Constant Term (Production of Soluble Substrate)
-    Eff_C_in_SLs = (C_in_SLs[np.newaxis, :]/dzsoil[np.newaxis, :]) ** (2/3)                                                  # Unit: (kg/m^3)^(2/3), shape(1,5)
+    Eff_C_in_SLs = (C_in_SLs[np.newaxis, :]/dzsoil[np.newaxis, :]) ** (2/3)                                                  # Unit: (mg/m^3)^(2/3), shape(1,5)
 
-    sub_prod = k1 * Eff_C_in_SLs * Q1 ** (0.1 * ((soilT + 273.15)  - T0) * T0 / (soilT + 273.15))                            # Unit: kg/m^3/h, shape(soilT[0], 5)
+    sub_prod = k1 * Eff_C_in_SLs * Q1 ** (0.1 * ((soilT + 273.15)  - T0) * T0 / (soilT + 273.15))                            # Unit: mg/m^3/h, shape(soilT[0], 5)
 
     # sthu = pd.read_csv()     # unfrozen soil moisture of each layer as a fraction of saturation, shape(n, lys)   
     # bexp = pd.read_csv()     # Brooks & Corey exponent, shape (n, lys)
