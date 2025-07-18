@@ -57,7 +57,10 @@ lys = len(z)
 # Soil C observations
 C_obs = np.array([24, 30, 51])           # Unit: kgC/m^3, Layers (0-0.1m, 0.1-0.3m, >0.3m)
 
-C_in_SLs = np.array([24 * 0.1 + 30 * (0.14 - 0.1), 30 * (0.3 - 0.14) + 51 * (0.46 - 0.3)])
+C_in_SLs = np.array([24 * 0.1 + 30 * (0.14 - 0.1), 30 * (0.3 - 0.14) + 51 * (0.46 - 0.3)])                # Unit: kg C/m^2
+
+
+C_in_SLs = C_in_SLs * 1e6                                      # Unit: mg C/m^2
 
 ### ------------------------------------------------------------ Create a climatoligical year ------------------------------------------------------------------- ###
 # -------------- Create a Climatological Year (Average Soil T over 6 Years)
